@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" role="img" aria-label="Campus Cart">
+  <circle cx="52" cy="52" r="50" fill="#063F43"/>
+  <path d="M22 43h60l-8 37H31z" fill="#F7F7F3" stroke="#E9B82F" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 43l8-17h25l8 17" fill="none" stroke="#941E35" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40" cy="86" r="5" fill="#E9B82F"/>
+  <circle cx="64" cy="86" r="5" fill="#E9B82F"/>
+  <path d="M43 52v20M52 52v20M61 52v20" stroke="#063F43" stroke-width="3"/>
+</svg>

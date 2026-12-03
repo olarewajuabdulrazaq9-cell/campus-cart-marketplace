@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-labelledby="title desc">
+  <title id="title">Campus Cart</title>
+  <desc id="desc">Campus marketplace basket logo</desc>
+  <g transform="translate(8 8)">
+    <circle cx="52" cy="52" r="50" fill="#063F43"/>
+    <path d="M22 43h60l-8 37H31z" fill="#F7F7F3" stroke="#E9B82F" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M32 43l8-17h25l8 17" fill="none" stroke="#941E35" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="40" cy="86" r="5" fill="#E9B82F"/>
+    <circle cx="64" cy="86" r="5" fill="#E9B82F"/>
+    <path d="M43 52v20M52 52v20M61 52v20" stroke="#063F43" stroke-width="3"/>
+  </g>
+  <g fill="#063F43" font-family="Arial, Helvetica, sans-serif">
+    <text x="126" y="64" font-size="44" font-weight="800" letter-spacing="1">CAMPUS CART</text>
+    <text x="128" y="91" fill="#941E35" font-size="13" font-weight="700" letter-spacing="1.1">A SUBSIDIARY OF AN NUUR TECH SOLUTION LTD</text>
+  </g>
+</svg>

@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum ListingStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  RESERVED
+  SOLD
+  ARCHIVED
+}
+
+enum Condition {
+  NEW
+  FAIRLY_USED
+  USED
+}
+
+model User {
+  id            String        @id @default(cuid())
+  fullName      String
+  email         String        @unique
+  passwordHash  String
+  whatsapp      String
+  role          Role          @default(STUDENT)
+  accountStatus AccountStatus @default(ACTIVE)
+  listings      Listing[]
+  activityLogs  AdminActivityLog[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([role, accountStatus])
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  listings Listing[]
+  createdAt DateTime @default(now())
+}
+
+model Listing {
+  id             String              @id @default(cuid())
+  name           String
+  description    String              @db.Text
+  condition      Condition
+  location       String
+  status         ListingStatus       @default(PENDING_REVIEW)
+  rejectionReason String?             @db.Text
+  isCampusStock  Boolean             @default(false)
+  featured       Boolean             @default(false)
+  sellerId       String?
+  seller         User?               @relation(fields: [sellerId], references: [id])
+  categoryId     String
+  category       Category            @relation(fields: [categoryId], references: [id])
+  images         ListingImage[]
+  privateDetails ListingPrivateDetails?
+  enquiries      EnquiryClick[]
+  transactions   Transaction[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([status, categoryId])
+  @@index([sellerId])
+}
+
+model ListingImage {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  path      String
+  sortOrder Int     @default(0)
+
+  @@index([listingId, sortOrder])
+}
+
+model ListingPrivateDetails {
+  id             String   @id @default(cuid())
+  listingId      String   @unique
+  listing        Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  askingPrice    Decimal  @db.Decimal(12, 2)
+  sellerWhatsapp String
+  receiptPath    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model EnquiryClick {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerName String?
+  buyerPhone String?
+  sourceIp  String?
+  createdAt DateTime @default(now())
+
+  @@index([listingId, createdAt])
+}
+
+model Transaction {
+  id                    String   @id @default(cuid())
+  listingId             String
+  listing               Listing  @relation(fields: [listingId], references: [id])
+  buyerName             String?
+  buyerContact          String?
+  negotiatedPrice       Decimal? @db.Decimal(12, 2)
+  negotiationStatus     String   @default("OPEN")
+  paymentConfirmed      Boolean  @default(false)
+  transactionDate       DateTime?
+  handoverStatus        String   @default("PENDING")
+  notes                 String?  @db.Text
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([listingId])
+}
+
+model SiteSettings {
+  id                String @id @default("main")
+  displayName       String @default("Campus Cart")
+  parentCompanyName String @default("AN NUUR TECH SOLUTION LTD")
+  registrationNumber String @default("RC 7237411")
+  whatsappNumber    String @default("08167927189")
+  officialPhone     String @default("09073294600")
+  address           String @default("Ogbon-Metta Street, Adjacent to Nazeem Filling Station, Oye-Ekiti, Nigeria")
+  instagram         String @default("Campu.scart")
+  announcement      String @default("Solar Charging Spot Available")
+  logoPath          String?
+  updatedAt         DateTime @updatedAt
+}
+
+model ServiceEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  service   String
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+}
+
+model AdminActivityLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  admin     User     @relation(fields: [adminId], references: [id])
+  action    String
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([adminId, createdAt])
+}
