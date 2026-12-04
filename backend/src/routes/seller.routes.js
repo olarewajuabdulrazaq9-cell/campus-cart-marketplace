@@ -1,10 +1,8 @@
 import { Router } from 'express';
-import path from 'node:path';
-import fs from 'node:fs';
 import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
 import { requireAuth, requireActiveAccount } from '../middleware/auth.js';
-import { listingUploads, privateDir } from '../middleware/upload.js';
+import { resolveReceiptFilePath, sellerListingUploads } from '../middleware/upload.js';
 
 export const sellerRouter = Router();
 sellerRouter.use(requireAuth, requireActiveAccount);
@@ -28,7 +26,7 @@ sellerRouter.get('/listings', async (req, res) => {
   res.json({ listings });
 });
 
-sellerRouter.post('/listings', listingUploads, async (req, res) => {
+sellerRouter.post('/listings', sellerListingUploads, async (req, res) => {
   const parsed = listingSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Please correct the listing details', issues: parsed.error.flatten() });
   const images = req.files?.images ?? [];
@@ -60,15 +58,17 @@ sellerRouter.get('/listings/:id/private', async (req, res) => {
   res.json({ privateDetails: listing.privateDetails });
 });
 
-sellerRouter.get('/receipt/:listingId', async (req, res) => {
+sellerRouter.get('/receipt/:listingId', async (req, res, next) => {
   const listing = await prisma.listing.findFirst({
     where: { id: req.params.listingId, sellerId: req.session.user.id },
     include: { privateDetails: true }
   });
   if (!listing?.privateDetails?.receiptPath) return res.status(404).json({ error: 'Receipt not found' });
-  const receiptPath = path.resolve(privateDir, listing.privateDetails.receiptPath);
-  if (!receiptPath.startsWith(path.resolve(privateDir)) || !fs.existsSync(receiptPath)) return res.status(404).json({ error: 'Receipt not found' });
-  res.sendFile(receiptPath);
+  const receiptPath = resolveReceiptFilePath(listing.privateDetails.receiptPath);
+  if (!receiptPath) return res.status(404).json({ error: 'Receipt not found' });
+  res.sendFile(receiptPath, error => {
+    if (error) next(error);
+  });
 });
 
 sellerRouter.patch('/profile', async (req, res) => {

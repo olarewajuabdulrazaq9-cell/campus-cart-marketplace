@@ -1,10 +1,8 @@
 import { Router } from 'express';
-import path from 'node:path';
-import fs from 'node:fs';
 import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
 import { requireAdmin } from '../middleware/auth.js';
-import { listingUploads, privateDir } from '../middleware/upload.js';
+import { adminProductImageUploads, resolveReceiptFilePath } from '../middleware/upload.js';
 
 export const adminRouter = Router();
 adminRouter.use(requireAdmin);
@@ -45,7 +43,7 @@ adminRouter.patch('/products/:id/status', async (req, res) => {
   res.json({ listing });
 });
 
-adminRouter.post('/products', listingUploads, async (req, res) => {
+adminRouter.post('/products', adminProductImageUploads, async (req, res) => {
   const parsed = z.object({ name: z.string().min(3), categoryId: z.string().min(1), description: z.string().min(20), condition: z.enum(['NEW', 'FAIRLY_USED', 'USED']), askingPrice: z.coerce.number().positive(), location: z.string().min(2), status: z.enum(['APPROVED', 'PENDING_REVIEW']).default('APPROVED') }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Invalid inventory details' });
   const images = req.files?.images ?? [];
@@ -92,10 +90,12 @@ adminRouter.put('/settings', async (req, res) => {
   res.json({ settings: await prisma.siteSettings.upsert({ where: { id: 'main' }, create: { id: 'main', ...fields.data }, update: fields.data }) });
 });
 
-adminRouter.get('/products/:id/receipt', async (req, res) => {
+adminRouter.get('/products/:id/receipt', async (req, res, next) => {
   const listing = await prisma.listing.findUnique({ where: { id: req.params.id }, include: { privateDetails: true } });
   if (!listing?.privateDetails?.receiptPath) return res.status(404).json({ error: 'Receipt not found' });
-  const receiptPath = path.resolve(privateDir, listing.privateDetails.receiptPath);
-  if (!receiptPath.startsWith(path.resolve(privateDir)) || !fs.existsSync(receiptPath)) return res.status(404).json({ error: 'Receipt not found' });
-  res.sendFile(receiptPath);
+  const receiptPath = resolveReceiptFilePath(listing.privateDetails.receiptPath);
+  if (!receiptPath) return res.status(404).json({ error: 'Receipt not found' });
+  res.sendFile(receiptPath, error => {
+    if (error) next(error);
+  });
 });

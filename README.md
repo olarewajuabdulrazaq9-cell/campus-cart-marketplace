@@ -48,6 +48,14 @@ The privacy tests cover unauthenticated and ordinary-user access. Extend them wi
 
 Product images are public URLs. Product receipts are stored in `backend/private-uploads` and delivered only through seller/admin receipt endpoints after authorization. Keep private-uploads outside the public static directory.
 
+## Vercel deployment status
+
+The root `vercel.json` defines separate Vite frontend and Express backend services in one Vercel project. Public `/api/*` and `/uploads/*` requests route to the backend; other routes use the frontend SPA entry point. The backend exports its Express app for Vercel and still listens locally through `npm run dev -w backend`.
+
+Production requires `SESSION_STORE=mysql`, `DATABASE_URL`, and a strong `SESSION_SECRET`. The MySQL session store creates its own `sessions` table, so its database user needs permission to create that table. Generate Prisma during the backend build, then apply existing migrations with `prisma migrate deploy` and run the seed separately when configured.
+
+Vercel's writable `/tmp` storage is temporary and isolated to a function instance. It is used only as upload staging; it is not persistent image storage. Select and implement persistent object storage before production use. Listing images must be served from public storage, while receipts must remain private and accessible only through the authorized seller/admin receipt routes. Do not expose private receipts through `/uploads/*`.
+
 ## WhatsApp
 
 The buyer enquiry button opens `https://wa.me/2348167927189` with a pre-filled product message. Enquiry clicks are recorded by the API. Negotiations and sales are manually managed in the admin dashboard.
