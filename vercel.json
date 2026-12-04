@@ -39,7 +39,7 @@
       "source": "/(.*)",
       "destination": {
         "service": "campus-cart-frontend",
-        "path": "/index.html"
+        "path": "/"
       }
     }
   ]
