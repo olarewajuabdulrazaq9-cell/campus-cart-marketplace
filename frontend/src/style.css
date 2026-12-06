@@ -134,6 +134,8 @@ footer { background: #092f32; color: white; }
 .footer-inner { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; padding: 50px 0; }
 footer h3 { margin-top: 0; }
 footer a { color: white; text-decoration: none; }
+.footer-admin-link { display: inline-block; margin-top: 2px; padding: 7px 12px; border: 1px solid rgba(255,255,255,.38); border-radius: 5px; font-family: Arial, sans-serif; font-size: 12px; opacity: .78; transition: opacity .15s ease, border-color .15s ease; }
+.footer-admin-link:hover, .footer-admin-link:focus-visible { opacity: 1; border-color: rgba(255,255,255,.78); }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.12); text-align: center; padding: 16px; font-family: Arial, sans-serif; font-size: 12px; }
 
 .toast { position: fixed; right: 20px; bottom: 20px; z-index: 100; background: var(--teal); color: white; border-left: 4px solid var(--gold); border-radius: 6px; padding: 14px 18px; box-shadow: 0 12px 30px rgba(0,0,0,.18); font-family: Arial, sans-serif; }

@@ -59,9 +59,19 @@ authRouter.post('/admin/login', loginLimiter, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'Invalid login details' });
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   if (!user || user.role !== 'ADMIN' || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) return res.status(401).json({ error: 'Invalid administrator credentials' });
+  if (user.accountStatus === 'SUSPENDED') return res.status(403).json({ error: 'Account suspended' });
   req.session.user = sessionUser(user);
   res.json({ user: req.session.user });
 });
 
-authRouter.post('/logout', (req, res) => req.session.destroy(() => res.json({ success: true })));
+authRouter.post('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('campus_cart_sid', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+    });
+    res.json({ success: true });
+  });
+});
 authRouter.get('/me', requireAuth, (req, res) => res.json({ user: req.session.user }));

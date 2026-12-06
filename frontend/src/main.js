@@ -23,7 +23,7 @@ function nav(active = '') {
 }
 
 function footer() {
-  return `<footer><div class="footer-inner"><div><h3>Campus Cart</h3><p>A convenient marketplace for useful student appliances, gadgets and furniture.</p><p>Subsidiary of AN NUUR TECH SOLUTION LTD.</p></div><div><h3>Marketplace</h3><p><a href="/marketplace" data-route>Browse Items</a></p><p><a href="/sell" data-route>Sell an Item</a></p><p><a href="/login" data-route>Seller Account</a></p></div><div><h3>Contact</h3><p>Ogbon-Metta Street, Oye-Ekiti</p><p>09073294600</p><p><a href="https://wa.me/2348167927189" target="_blank" rel="noreferrer">WhatsApp 08167927189</a></p><p>Instagram: @Campu.scart</p></div></div><div class="footer-bottom">${new Date().getFullYear()} Campus Cart. A subsidiary of AN NUUR TECH SOLUTION LTD. RC 7237411.</div></footer>`;
+  return `<footer><div class="footer-inner"><div><h3>Campus Cart</h3><p>A convenient marketplace for useful student appliances, gadgets and furniture.</p><p>Subsidiary of AN NUUR TECH SOLUTION LTD.</p></div><div><h3>Marketplace</h3><p><a href="/marketplace" data-route>Browse Items</a></p><p><a href="/sell" data-route>Sell an Item</a></p><p><a href="/login" data-route>Seller Account</a></p></div><div><h3>Contact</h3><p>Ogbon-Metta Street, Oye-Ekiti</p><p>09073294600</p><p><a href="https://wa.me/2348167927189" target="_blank" rel="noreferrer">WhatsApp 08167927189</a></p><p>Instagram: @Campu.scart</p><p><a class="footer-admin-link" href="/admin/login" data-route>Admin Login</a></p></div></div><div class="footer-bottom">${new Date().getFullYear()} Campus Cart. A subsidiary of AN NUUR TECH SOLUTION LTD. RC 7237411.</div></footer>`;
 }
 
 function shell(content) { return `<div class="app-shell">${content}</div>`; }

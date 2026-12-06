@@ -50,9 +50,9 @@ Product images are public URLs. Product receipts are stored in `backend/private-
 
 ## Vercel deployment status
 
-The root `vercel.json` defines separate Vite frontend and Express backend services in one Vercel project. Public `/api/*` and `/uploads/*` requests route to the backend; other routes use the frontend SPA entry point. The backend exports its Express app for Vercel and still listens locally through `npm run dev -w backend`.
+The root `vercel.json` builds the Vite frontend and the Express backend in one Vercel project. Public `/api/*` and `/uploads/*` requests route to `backend/src/server.js`; all other routes use the Vite SPA entry point so direct navigation and refreshes resolve correctly. The backend exports its Express app for Vercel and still listens locally through `npm run dev -w backend`.
 
-Production requires `SESSION_STORE=mysql`, `DATABASE_URL`, and a strong `SESSION_SECRET`. The MySQL session store creates its own `sessions` table, so its database user needs permission to create that table. Generate Prisma during the backend build, then apply existing migrations with `prisma migrate deploy` and run the seed separately when configured.
+Production requires `SESSION_STORE=mysql`, `DATABASE_URL`, `SESSION_SECRET`, and `FRONTEND_URL` set to the production origin. The MySQL session store creates its own `sessions` table, so its database user needs permission to create that table. Generate Prisma during the build, apply existing migrations before deployment with `npm run prisma:deploy`, and provision the administrator separately with `npm run prisma:seed` when `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` are configured in the Vercel environment. Do not run a seed with a hardcoded password.
 
 Vercel's writable `/tmp` storage is temporary and isolated to a function instance. It is used only as upload staging; it is not persistent image storage. Select and implement persistent object storage before production use. Listing images must be served from public storage, while receipts must remain private and accessible only through the authorized seller/admin receipt routes. Do not expose private receipts through `/uploads/*`.
 

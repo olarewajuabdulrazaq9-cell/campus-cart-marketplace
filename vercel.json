@@ -1,46 +1,34 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "campus-cart-frontend": {
-      "root": "frontend/",
-      "framework": "vite",
-      "installCommand": "npm install",
-      "buildCommand": "npm run build",
-      "outputDirectory": "dist"
+  "buildCommand": "npm run prisma:generate && npm run build -w frontend",
+  "builds": [
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
     },
-    "campus-cart-backend": {
-      "root": "backend/",
-      "framework": "express",
-      "entrypoint": "src/server.js",
-      "installCommand": "npm install",
-      "buildCommand": "npm run prisma:generate"
+    {
+      "src": "backend/src/server.js",
+      "use": "@vercel/node"
     }
-  },
-  "rewrites": [
+  ],
+  "routes": [
     {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "campus-cart-backend"
-      }
+      "src": "/api/(.*)",
+      "dest": "/backend/src/server.js"
     },
     {
-      "source": "/uploads/(.*)",
-      "destination": {
-        "service": "campus-cart-backend"
-      }
+      "src": "/uploads/(.*)",
+      "dest": "/backend/src/server.js"
     },
     {
-      "source": "/(.*\\..*)",
-      "destination": {
-        "service": "campus-cart-frontend"
-      }
+      "handle": "filesystem"
     },
     {
-      "source": "/(.*)",
-      "destination": {
-        "service": "campus-cart-frontend",
-        "path": "/"
-      }
+      "src": "/(.*)",
+      "dest": "/frontend/dist/index.html"
     }
   ]
 }
